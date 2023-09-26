@@ -21,21 +21,24 @@ import (
 )
 
 const (
-	weatherPrefix = "weather/japan-all/"
-	objectSuffix  = "-weather.png"
+	weatherPrefix       = "weather/japan-all/"
+	objectSuffix        = "-weather.png"
+	signedURLExpiration = 15 * time.Minute
 )
 
 type WeatherImageStore struct {
 	*Client
-	bucket string
-	loc    *time.Location
+	bucket         string
+	loc            *time.Location
+	serviceAccount string
 }
 
 func NewWeatherImageStore(cli *Client, cs *config.Storage, ct *config.Time) (*WeatherImageStore, error) {
 	return &WeatherImageStore{
-		Client: cli,
-		bucket: cs.ImageBucket,
-		loc:    ct.DefaultLocation(),
+		Client:         cli,
+		bucket:         cs.ImageBucket,
+		loc:            ct.DefaultLocation(),
+		serviceAccount: cs.SignedURLServiceAccount,
 	}, nil
 }
 
@@ -84,6 +87,30 @@ func (w *WeatherImageStore) Get(ctx context.Context, t time.Time, ttl time.Durat
 
 	err := xerrors.Errorf("image is not found")
 	return "", code.With(err, code.NotFound)
+}
+
+func (w *WeatherImageStore) SignedURL(ctx context.Context, t time.Time, ttl time.Duration) (string, error) {
+	path, err := w.Get(ctx, t, ttl)
+	if err != nil {
+		return "", err
+	}
+
+	opts := &storage.SignedURLOptions{
+		GoogleAccessID: w.serviceAccount,
+		Method:         "GET",
+		ContentType:    "image/png",
+		Expires:        time.Now().Add(signedURLExpiration),
+		Scheme:         storage.SigningSchemeV4,
+		SignBytes: func([]byte) ([]byte, error) {
+			// TODO: implement
+			return nil, nil
+		},
+	}
+	signedURL, err := storage.SignedURL(w.bucket, path, opts)
+	if err != nil {
+		return "", xerrors.Errorf("failed to generate signed url: %w", err)
+	}
+	return signedURL, nil
 }
 
 func (w *WeatherImageStore) key(t time.Time) string {

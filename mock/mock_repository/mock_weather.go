@@ -104,6 +104,21 @@ func (mr *MockWeatherImageStoreMockRecorder) Save(arg0, arg1, arg2 interface{}) 
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Save", reflect.TypeOf((*MockWeatherImageStore)(nil).Save), arg0, arg1, arg2)
 }
 
+// SignedURL mocks base method.
+func (m *MockWeatherImageStore) SignedURL(arg0 context.Context, arg1 time.Time, arg2 time.Duration) (string, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SignedURL", arg0, arg1, arg2)
+	ret0, _ := ret[0].(string)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SignedURL indicates an expected call of SignedURL.
+func (mr *MockWeatherImageStoreMockRecorder) SignedURL(arg0, arg1, arg2 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SignedURL", reflect.TypeOf((*MockWeatherImageStore)(nil).SignedURL), arg0, arg1, arg2)
+}
+
 // MockImageStore is a mock of ImageStore interface.
 type MockImageStore struct {
 	ctrl     *gomock.Controller

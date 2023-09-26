@@ -6,7 +6,8 @@ import (
 )
 
 type Storage struct {
-	ImageBucket string `split_words:"true" required:"true"`
+	ImageBucket             string `split_words:"true" required:"true"`
+	SignedURLServiceAccount string `split_words:"true"`
 }
 
 func NewStorage() (*Storage, error) {
